@@ -1,12 +1,15 @@
 {
- "inici": "2026-11-28T03:06:27.326Z",
+ "inici": "2026-11-29T03:03:07.210Z",
  "errors": [],
  "avisos": [
   "Sense llicència als secrets: Marta",
   "Sense llicència als secrets: Maïa"
  ],
- "canvis": [],
- "fi": "2026-11-28T03:08:08.535Z",
+ "canvis": [
+  "Oriol: 0.4 → 0.3",
+  "Xoldi: -3.9 → -4"
+ ],
+ "fi": "2026-11-29T03:04:55.287Z",
  "ok": true,
  "resultats": true
 }
