@@ -4,6 +4,7 @@
 //        "volta"    = fer una volta individual d'aquests cops o menys (p. ex. 60)
 //        "proves"   = jugar totes les proves del calendari d'aquests tipus ("proves": ["Interclubs", "Rànquing individual"])
 //        "manual"   = objectiu que s'actualitza a mà: "estat": "fet" o "no" (sense estat = pendent), "nota" = text que es mostra
+//        "camps_nous" = jugar en aquest nombre de camps on no s'havia jugat mai abans
 //        "ranquing" = posició a Competicions Oficials de pitch.cat ("seccio" = nom de l'apartat), objectiu = posició màxima
 //        "parelles" = millor volta de parelles respecte al par (p. ex. -10)
 //        "hcp"      = arribar a aquest handicap
@@ -39,5 +40,25 @@ window.PB_OBJECTIUS = {
     { "tipus": "volta", "objectiu": 60, "text": "Una volta de 60" },
     { "tipus": "hcp", "objectiu": 9.5, "text": "Baixar a handicap 9,5" },
     { "tipus": "manual", "text": "Que les Pink Eagles no quedem últimes el primer any", "nota": "Es veurà al final de l'Interclubs femení" }
+  ],
+  "Silvia": [
+    { "tipus": "manual", "text": "Conèixer gent i passar-m'ho bé" },
+    { "tipus": "hcp", "objectiu": 18, "text": "Baixar de handicap almenys a 18" },
+    { "tipus": "manual", "text": "Confiar en mi mateixa, no posar-me nerviosa i tenir una actitud positiva 😅" }
+  ],
+  "Raquel": [
+    { "tipus": "hcp", "objectiu": 9.9, "text": "Aconseguir hcp single digit" },
+    { "tipus": "parelles", "objectiu": 5, "text": "Aconseguir un +5 o millor en parelles" },
+    { "tipus": "manual", "text": "Guanyar algun torneig de hcp" }
+  ],
+  "Mitzy": [
+    { "tipus": "voltes", "objectiu": 7, "text": "Jugar 7 torneigs" },
+    { "tipus": "manual", "text": "Guanyar una prova" },
+    { "tipus": "camps_nous", "objectiu": 1, "text": "Jugar en un camp nou" }
+  ],
+  "Olga": [
+    { "tipus": "hcp", "objectiu": 9.9, "text": "Baixar a handicap 9,9" },
+    { "tipus": "camps_nous", "objectiu": 3, "text": "Jugar 3 camps nous" },
+    { "tipus": "manual", "text": "Fer bones amistats" }
   ]
 };

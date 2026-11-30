@@ -146,6 +146,36 @@ tbody tr:hover td { background: #FDF3F6; }
 #ranking tr { cursor: pointer; }
 #ranking td.go { color: var(--pink-strong); font-weight: 800; text-align: right; width: 18px; }
 #ranking tr:hover td.go { color: var(--ink); }
+.ftabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin: 0 0 16px; }
+.ftabs button { font: inherit; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: 1rem; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 8px 14px 7px; color: var(--muted); cursor: pointer; }
+.ftabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--pink-strong); }
+.ctab { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 6px; }
+.ctab th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.ctab td { padding: 9px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ctab .num { text-align: right; white-space: nowrap; }
+.ctab tbody tr { cursor: pointer; }
+.ctab tbody tr:hover td { background: var(--pink-pale); }
+.ctab tbody tr[aria-selected="true"] td { background: var(--pink-pale); }
+.ctab tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--pink-strong); font-weight: 700; }
+.ctab .mi { color: var(--good); font-weight: 700; } .ctab .pi { color: var(--bad); font-weight: 700; }
+.ctab small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+@media (max-width: 560px) { .ctab { font-size: 13px; } .ctab td, .ctab th { padding: 8px 3px; } .ctab th { font-size: 10px; letter-spacing: 0; } .ctab small { display: none; } .ftabs button { font-size: .95rem; padding: 8px 10px 7px; } }
+.fo-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.fo-k { border-radius: 10px; padding: 10px 12px; }
+.fo-k.bo { background: #EAF3DE; color: #3B6D11; } .fo-k.dol { background: #FCEBEB; color: #A32D2D; }
+.fo-k .l { font-size: 12px; } .fo-k .v { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1.15; } .fo-k.bo .v { color: #27500A; } .fo-k.dol .v { color: #791F1F; } .fo-k .s { font-size: 12px; }
+.fo-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.fo-chips button { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.fo-chips button[aria-pressed="true"] { background: var(--pink-pale); border-color: var(--pink-strong); color: var(--ink); }
+.fo-chips button small { color: var(--muted); font-weight: 500; }
+.fo-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.fo-c { border-radius: 7px; padding: 6px 0 5px; text-align: center; line-height: 1.2; }
+.fo-c .n { font-size: 11px; opacity: .8; } .fo-c .m { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; } .fo-c .b { font-size: 11px; opacity: .85; }
+.fo-c.g { background: #C0DD97; color: #27500A; } .fo-c.n0 { background: #F1EFE8; color: #444441; } .fo-c.r { background: #F7C1C1; color: #791F1F; }
+.fo-c.best { outline: 2px solid #3B6D11; outline-offset: -1px; } .fo-c.worst { outline: 2px solid #A32D2D; outline-offset: -1px; }
+.fo-peu { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 8px 0 18px; }
+.fo-peu i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; }
+@media (max-width: 560px) { .fo-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } .fo-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; } .fo-k .v { font-size: 1.25rem; } }
 .obj { display: grid; gap: 10px; margin-bottom: 18px; }
 .obj-it { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
 .obj-it .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
@@ -544,6 +574,47 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     }
   }
 
+  // ---- Pestanya Camps: camps amb 10 voltes individuals o més
+  function drawCamps(nom, body) {
+    const L = (D.forats || {})[nom]; if (!L || !L.length) return;
+    const f2 = (x) => x.toFixed(2).replace('.', ',');
+    let best = null, worst = null;
+    L.forEach((c) => c.h.forEach((m, i) => { if (m == null) return; if (!best || m < best.m || (m === best.m && c.v > best.c.v)) best = { m, i, c }; if (!worst || m > worst.m || (m === worst.m && c.v > worst.c.v)) worst = { m, i, c }; }));
+    const top = el('div', 'fo-top');
+    const k = (cls, l, v, s2) => { const d = el('div', 'fo-k ' + cls); d.append(el('div', 'l', l), el('div', 'v', v), el('div', 's', s2)); return d; };
+    if (best) top.appendChild(k('bo', 'Forat preferit', 'F' + (best.i + 1) + ' · ' + f2(best.m), best.c.camp + ' · ' + best.c.b[best.i] + (best.c.b[best.i] === 1 ? ' birdie' : ' birdies')));
+    if (worst) top.appendChild(k('dol', 'Bèstia negra', 'F' + (worst.i + 1) + ' · ' + f2(worst.m), worst.c.camp));
+    body.appendChild(top);
+    body.appendChild(el('h5', '', 'Camps'));
+    const t = el('table', 'ctab'); const th = el('thead'); const hr = el('tr');
+    [['Camp', ''], ['Voltes', 'num'], ['Mitjana', 'num'], ['Millor', 'num'], ['Pitjor', 'num']].forEach(([h, c]) => hr.appendChild(el('th', c, h)));
+    th.appendChild(hr); t.appendChild(th); const tb = el('tbody'); t.appendChild(tb); body.appendChild(t);
+    body.appendChild(el('p', 'note', 'Voltes individuals, cops bruts. Toca un camp per veure els seus forats.'));
+    const h5 = el('h5', ''); const grid = el('div', 'fo-grid'); const peu = el('div', 'fo-peu');
+    body.append(h5, grid, peu);
+    let cur = L[0];
+    const draw = () => {
+      tb.replaceChildren();
+      L.forEach((c) => {
+        const r = el('tr'); r.setAttribute('aria-selected', String(c === cur)); r.tabIndex = 0;
+        r.appendChild(el('td', '', c.camp));
+        r.appendChild(el('td', 'num', String(c.n || c.v)));
+        r.appendChild(el('td', 'num', c.mit != null ? fmt1(c.mit) : '—'));
+        const mi = el('td', 'num'); if (c.mi) { mi.append(el('span', 'mi', String(c.mi[0])), el('small', '', dataLabel(c.mi[1]))); } else mi.textContent = '—'; r.appendChild(mi);
+        const pi = el('td', 'num'); if (c.pi) { pi.append(el('span', 'pi', String(c.pi[0])), el('small', '', dataLabel(c.pi[1]))); } else pi.textContent = '—'; r.appendChild(pi);
+        const go = () => { cur = c; draw(); };
+        r.addEventListener('click', go); r.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        tb.appendChild(r);
+      });
+      h5.textContent = 'Forats · ' + cur.camp;
+      grid.replaceChildren(); const vs = cur.h.filter((x) => x != null); const mn = Math.min(...vs), mx = Math.max(...vs);
+      cur.h.forEach((m, i) => { const d = el('div', 'fo-c ' + (m == null ? 'n0' : m < 3 ? 'g' : m <= 3.5 ? 'n0' : 'r') + (m === mn ? ' best' : '') + (m === mx ? ' worst' : '')); d.title = 'Forat ' + (i + 1) + ': ' + (m == null ? '—' : f2(m)) + ' cops de mitjana · ' + cur.b[i] + ' birdies'; d.append(el('div', 'n', String(i + 1)), el('div', 'm', m == null ? '—' : f2(m)), el('div', 'b', cur.b[i] + ' b')); grid.appendChild(d); });
+      peu.replaceChildren(el('span', '', 'Mitjana de cops per forat · ' + cur.v + ' voltes · X = 6 · b = birdies'));
+      const lg = el('span'); lg.innerHTML = '<i style="background:#97C459"></i>menys de 3 &nbsp;<i style="background:#D3D1C7"></i>3–3,5 &nbsp;<i style="background:#F09595"></i>més de 3,5'; peu.appendChild(lg);
+    };
+    draw();
+  }
+
   // ---- Objectius 2027
   const OBJ_ANY = String(window.PB_OBJECTIUS_ANY || '2027');
   function drawObjectius(nom, body) {
@@ -557,15 +628,17 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       if (o.tipus === 'birdies') { val = n(O.birdies); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'Millor volta: ' + val + (val === 1 ? ' birdie' : ' birdies'); }
       else if (o.tipus === 'sota_par') { const mg = o.marge != null ? o.marge : -1; val = O.cbs ? O.cbs.filter((c) => c <= 54 + mg).length : (mg === -1 ? n(O.sota_par) : 0); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'En falten ' + (o.objectiu - val) + (mg !== -1 ? ' (voltes individuals de ' + (54 + mg) + ' cops o menys)' : ''); }
       else if (o.tipus === 'ranquing') { const rk = (O.rank || {})[o.seccio]; val = rk ? rk[0] : null; pct = val ? Math.min(1, o.objectiu / val) : 0; fet = val != null && val <= o.objectiu; txt = val ? val + 'è' : '—'; st = val == null ? 'Encara sense classificació ' + OBJ_ANY + ' (' + o.seccio + ')' : fet ? 'Dins el top ' + o.objectiu + ' · ' + o.seccio : 'Ha de pujar ' + (val - o.objectiu) + ' posicions · ' + o.seccio; }
-      else if (o.tipus === 'parelles') { val = O.parelles; const v = val == null ? 0 : val; pct = v >= 0 ? 0 : v / o.objectiu; fet = val != null && val <= o.objectiu; txt = val == null ? '—' : (val > 0 ? '+' : val < 0 ? '−' : '') + Math.abs(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta de parelles' : 'Millor volta de parelles respecte al par'; }
+      else if (o.tipus === 'parelles') { val = O.parelles; const v = val == null ? 0 : val; pct = o.objectiu < 0 ? (v >= 0 ? 0 : v / o.objectiu) : (val == null ? 0 : val <= o.objectiu ? 1 : Math.max(0, 1 - (val - o.objectiu) / 10)); fet = val != null && val <= o.objectiu; txt = val == null ? '—' : (val > 0 ? '+' : val < 0 ? '−' : '') + Math.abs(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta de parelles' : 'Millor volta de parelles respecte al par'; }
       else if (o.tipus === 'hcp') { val = O.hcp; const ini = O.hcp_ini != null ? O.hcp_ini : val; pct = ini != null && ini > o.objectiu ? (ini - val) / (ini - o.objectiu) : (val != null && val <= o.objectiu ? 1 : 0); fet = val != null && val <= o.objectiu; txt = fmt1(val) + ' → ' + fmt1(o.objectiu); st = fet ? 'Aconseguit!' : 'Handicap actual'; }
       else if (o.tipus === 'volta') { const cb = O.cbs || []; val = cb.length ? Math.min(...cb) : null; fet = val != null && val <= o.objectiu; pct = val == null ? 0 : fet ? 1 : Math.max(0, 1 - (val - o.objectiu) / 10); txt = val == null ? '—' : String(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta individual' : 'Millor volta individual: ' + val + ' cops'; }
       else if (o.tipus === 'proves') { const tp = o.proves || []; const evs = D.calendari.filter((e) => (e.equip === 'Tots' || e.equip === (D.jugadors.find((j) => j.nom === nom) || {}).equip) && tp.some((t) => e.tipus.startsWith(t))); const dies = new Set(O.dates || []); const passades = evs.filter((e) => parseDia(e.data) < avuiUTC); const jug = evs.filter((e) => dies.has(e.data)).length; const perd = passades.filter((e) => !dies.has(e.data)).length; val = jug; pct = evs.length ? jug / evs.length : 0; fet = evs.length > 0 && jug >= evs.length; txt = jug + ' / ' + evs.length; st = fet ? 'Aconseguit!' : perd ? 'N\'ha perdut ' + perd : passades.length ? 'De moment, totes jugades' : 'Encara no ha començat'; if (perd && !fet) it0 = true; }
       else if (o.tipus === 'manual') { fet = o.estat === 'fet'; const no = o.estat === 'no'; pct = fet ? 1 : 0; txt = fet ? '✓' : no ? '✗' : '…'; st = fet ? 'Aconseguit!' : no ? 'No aconseguit' : (o.nota || 'Pendent'); }
+      else if (o.tipus === 'camps_nous') { const cn = O.camps_nous || []; val = cn.length; pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit! ' + cn.join(', ') : val ? 'Nous: ' + cn.join(', ') : 'Encara cap camp nou'; }
       else if (o.tipus === 'voltes') { val = n(O.voltes); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'En falten ' + (o.objectiu - val); }
       const it = el('div', 'obj-it' + (fet ? ' fet' : ''));
       const top = el('div', 'top'); top.append(el('span', 'tt', o.text), el('span', 'val', txt)); it.appendChild(top);
       const bar = el('div', 'bar'); const fill = el('i'); fill.style.width = Math.round(Math.max(0, Math.min(1, pct)) * 100) + '%'; bar.appendChild(fill); it.appendChild(bar);
+      if (O.sense_dades && o.tipus !== 'manual' && o.tipus !== 'hcp') st = 'Sense permís per veure els seus resultats a pitch.cat';
       it.appendChild(el('div', 'st', (fet ? '✓ ' : '') + st));
       box.appendChild(it);
     });
@@ -589,7 +662,15 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     if (fotoSrc) { const im = el('img', 'cut'); im.src = fotoSrc; im.alt = 'Foto de ' + nom; head.insertBefore(im, head.firstChild); }
     else if (dorsal == null) { fo.appendChild(el('div', 'avatar' + (j.equip === 'Femení' ? ' f' : ''), nom.slice(0, 2).toUpperCase())); }
     const meta = document.getElementById('fitxa-meta'); meta.replaceChildren(tagEquip(j.equip), document.createTextNode('  HCP ' + (last ? fmt1(last.hcp) : '—')));
-    const body = document.getElementById('fitxa-body'); body.replaceChildren();
+    const root = document.getElementById('fitxa-body'); root.replaceChildren();
+    let body = root;
+    if (((D.forats || {})[nom] || []).length) {
+      const bar = el('div', 'ftabs'); bar.setAttribute('role', 'tablist');
+      const gen = el('div'), cmp = el('div'); cmp.hidden = true;
+      const mk = (txt, pane) => { const b = el('button', '', txt); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => { bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); gen.hidden = pane !== gen; cmp.hidden = pane !== cmp; }); bar.appendChild(b); return b; };
+      mk('General', gen).setAttribute('aria-selected', 'true'); mk('Camps', cmp).setAttribute('aria-selected', 'false');
+      root.append(bar, gen, cmp); body = gen; drawCamps(nom, cmp);
+    }
     drawObjectius(nom, body);
     if (!R) {
       body.appendChild(el('p', 'note', 'No tenim permís per veure els resultats d\'aquest jugador a pitch.cat. Si et dona permís a la zona jugador, sortiran aquí.'));
