@@ -13,6 +13,9 @@ const LIC = JSON.parse(process.env.PB_JUGADORS || '{}'); // nom -> llicència
 const PAUSA = 150;
 const PAR = ['FB', 'FS', 'GR', 'GH'];
 const estat = { inici: new Date().toISOString(), errors: [], avisos: [], canvis: [] };
+// la memòria de cops per forat viu dins d'estat.json; si avui no es recalcula, es conserva
+const cacheAntic = () => { try { return JSON.parse(readFileSync(ARREL + 'estat.json', 'utf8')).cache_forats; } catch (e) { return undefined; } };
+const desaEstat = (ruta) => { if (!estat.cache_forats) { const c = cacheAntic(); if (c) estat.cache_forats = c; } writeFileSync(ruta, JSON.stringify(estat, null, 1) + '\n'); };
 
 const dorm = (ms) => new Promise((r) => setTimeout(r, ms));
 const avuiMadrid = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
@@ -117,11 +120,25 @@ async function resultats(html0) {
     try {
       const h = await select(nom); const tot = +((h.match(/(\d+) partides jugades/) || [])[1] || 0); let rows = parseRows(h);
       for (let p = 2; p <= Math.ceil(tot / 10); p++) rows = rows.concat(parseRows(await req('/jugador/resultats/resultats.php?&pag=' + p)));
-      rows = rows.map((r, k) => { const s = r.c[0]; const [dd, mm, yy] = s.slice(0, 10).split('.'); return { d: `${yy}-${mm}-${dd}`, dt: `${yy}-${mm}-${dd} ${s.slice(10, 15) || '00:00'}`, k, t: r.c[1], c: camp(r.c[2]), m: r.c[3], f: r.c[4], cb: +r.c[13] || null, cn: +r.c[14] || null, hi: num(r.c[10]), hf: num(r.c[11]), hiraw: r.c[10], id: r.id }; })
+      rows = rows.map((r, k) => { const s = r.c[0]; const [dd, mm, yy] = s.slice(0, 10).split('.'); return { d: `${yy}-${mm}-${dd}`, dt: `${yy}-${mm}-${dd} ${s.slice(10, 15) || '00:00'}`, k, t: r.c[1], c: camp(r.c[2]), cr: r.c[2], m: r.c[3], f: r.c[4], cb: +r.c[13] || null, cn: +r.c[14] || null, hi: num(r.c[10]), hf: num(r.c[11]), hiraw: r.c[10], id: r.id }; })
         .sort((a, b) => (a.dt < b.dt ? -1 : a.dt > b.dt ? 1 : b.k - a.k));
       ALL[nom] = rows;
     } catch (e) { estat.errors.push('Resultats ' + nom + ': ' + e.message); }
   }
+  // cops per forat de diverses voltes d'un jugador: { 'id|cb': 'c1,c2,...,c18' } (X = 6)
+  const cops = async (nom, rounds) => {
+    const out = {}; if (!rounds.length) return out; await select(nom); const own = FULL[nom];
+    for (const r of rounds) {
+      try {
+        const h = await req('/jugador/resultats/torneig.php?id=' + r.id);
+        const files = parse(h).querySelectorAll('tr').map((tr) => cells(tr).map((x) => net(x.text))).filter((c) => c.length >= 27 && norm(c[0]) === own);
+        const f = files.find((c) => +c[25] === r.cb) || (files.length === 1 ? files[0] : null); if (!f) continue;
+        const v = f.slice(3, 21).map((x) => (/^\d+$/.test(x) ? +x : /x/i.test(x) ? 6 : null));
+        if (v.filter((x) => x != null).length >= 9) out[r.id + '|' + r.cb] = v.map((x) => (x == null ? '' : x)).join(',');
+      } catch (e) { /* torneig il·legible: es tornarà a provar */ }
+    }
+    return out;
+  };
   // posicions a Competicions Oficials (historial.php): { 'Títol de l'apartat': { any: [posició, resultat] } }
   const historial = async (nom) => {
     const h = await req('/jugador/resultats/historial.php', { method: 'POST', body: form({ IDJUG: IDS[nom] }) });
@@ -129,7 +146,7 @@ async function resultats(html0) {
     for (const tr of parse(h).querySelectorAll('tr')) { const c = cells(tr).map((x) => net(x.text)); if (c.length === 1 && c[0] && c[0].length < 80) cur = c[0]; else if (cur && /^20\d\d$/.test(c[0] || '') && c.length >= 4) (out[cur] = out[cur] || {})[c[0]] = [+c[2] || null, +c[3] || null]; }
     return out;
   };
-  return { ALL, parella, birdies, historial, select, self, IDS };
+  return { ALL, parella, birdies, historial, cops, select, self, IDS };
 }
 
 // ---------- 3. Càlculs
@@ -186,6 +203,33 @@ async function actualitat(ALL, OFF, parella) {
   return { setmanes: S, any: { bi: pickR(best(Y.filter((r) => r.m === 'IN'))), bp: ypo || null, bf: pickR(best(Y.filter((r) => r.m === 'IN' && FEM.has(r.nom)))) || null, camps: Object.entries(camps).sort((a, b) => b[1] - a[1]).slice(0, 5), voltes: Object.entries(voltes).sort((a, b) => b[1] - a[1]), ratxes } };
 }
 
+// ---------- Forats: mitjana de cops per forat als camps amb 10 voltes individuals o més
+const MIN_FORATS = 10;
+const campForats = (raw) => camp(raw) + (/\(NOU\)/.test(raw) ? ' nou' : '');
+async function forats(ALL, cops) {
+  let cache = {}; try { cache = JSON.parse(readFileSync(ARREL + 'estat.json', 'utf8')).cache_forats || {}; } catch (e) { /* primer cop */ }
+  const out = {}; let nous = 0;
+  for (const [nom, rows] of Object.entries(ALL)) {
+    const IN = rows.filter((r) => r.m === 'IN' && r.cb && r.id);
+    const per = {}; IN.forEach((r) => { const k = campForats(r.cr || r.c); (per[k] = per[k] || []).push(r); });
+    const sel = Object.entries(per).filter(([, l]) => l.length >= MIN_FORATS); if (!sel.length) continue;
+    const c = cache[nom] = cache[nom] || {};
+    const falten = sel.flatMap(([, l]) => l).filter((r) => c[r.id + '|' + r.cb] == null);
+    if (falten.length) { const nousC = await cops(nom, falten); Object.assign(c, nousC); nous += Object.keys(nousC).length; }
+    const camps = [];
+    for (const [k, l] of sel) {
+      const H = Array.from({ length: 18 }, () => []); let v = 0;
+      for (const r of l) { const s = c[r.id + '|' + r.cb]; if (!s) continue; v++; s.split(',').forEach((x, i) => { if (x !== '' && i < 18) H[i].push(+x); }); }
+      if (v < MIN_FORATS) continue;
+      const cbs = l.map((r) => r.cb); const mi = l.reduce((a, r) => (r.cb < a.cb ? r : a)), pi = l.reduce((a, r) => (r.cb > a.cb ? r : a));
+      camps.push({ camp: k, n: l.length, mit: Math.round(cbs.reduce((x, y) => x + y, 0) / cbs.length * 10) / 10, mi: [mi.cb, mi.d], pi: [pi.cb, pi.d], v, h: H.map((a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 100) / 100 : null)), b: H.map((a) => a.filter((x) => x <= 2).length) });
+    }
+    if (camps.length) out[nom] = camps.sort((a, b) => b.v - a.v);
+  }
+  estat.cache_forats = cache; estat.forats_nous = nous;
+  return out;
+}
+
 // ---------- Objectius de la temporada (objectius.js)
 function llegirObjectius() {
   try { const w = {}; new Function('window', readFileSync(ARREL + 'objectius.js', 'utf8'))(w); return { L: w.PB_OBJECTIUS || {}, any: String(w.PB_OBJECTIUS_ANY || '2027') }; } catch (e) { estat.avisos.push('objectius.js: ' + e.message); return { L: {}, any: '2027' }; }
@@ -197,7 +241,9 @@ async function objectius(ALL, OFF, birdies, historial) {
   for (const nom of Object.keys(L)) {
     const rs = (ALL[nom] || []).filter((r) => r.d >= ini && r.d <= fi && r.cb);
     const IN = rs.filter((r) => r.m === 'IN'), P = rs.filter((r) => PAR.includes(r.m));
-    const o = { cbs: IN.map((r) => r.cb), dates: [...new Set(rs.map((r) => r.d))], voltes: rs.length, sota_par: IN.filter((r) => r.cb < 54).length, parelles: P.length ? Math.min(...P.map((r) => r.cb)) - 54 : null, hcp: OFF[nom] != null ? OFF[nom] : null, hcp_ini: desAnt[nom] != null ? desAnt[nom] : null, birdies: 0 };
+    const abans = new Set((ALL[nom] || []).filter((r) => r.d < ini).map((r) => campForats(r.cr || r.c)));
+    const nous = [...new Set(rs.map((r) => campForats(r.cr || r.c)))].filter((c) => !abans.has(c));
+    const o = { sense_dades: !ALL[nom], camps_nous: nous, cbs: IN.map((r) => r.cb), dates: [...new Set(rs.map((r) => r.d))], voltes: rs.length, sota_par: IN.filter((r) => r.cb < 54).length, parelles: P.length ? Math.min(...P.map((r) => r.cb)) - 54 : null, hcp: OFF[nom] != null ? OFF[nom] : null, hcp_ini: desAnt[nom] != null ? desAnt[nom] : null, birdies: 0 };
     if (L[nom].some((x) => x.tipus === 'birdies')) {
       const c = cache[nom] = cache[nom] || {};
       for (const r of IN) { if (!r.id) continue; const k = r.id + '|' + r.cb; if (c[k] == null) { try { const b = await birdies(nom, r.id, r.cb); if (b != null) c[k] = b; } catch (e) { /* res */ } } if (c[k] != null && c[k] > o.birdies) o.birdies = c[k]; }
@@ -240,7 +286,7 @@ async function main() {
 
   const h0 = await login();
   if (h0) {
-    const { ALL, parella, birdies, historial } = await resultats(h0);
+    const { ALL, parella, birdies, historial, cops } = await resultats(h0);
     const R = Object.assign({}, D.resultats || {}); const MIN = Object.assign({}, D.hcp_min || {});
     for (const [nom, rows] of Object.entries(ALL)) {
       try { R[nom] = await resumJugador(nom, rows, parella); const mn = minHistoric(rows); if (mn) MIN[nom] = mn; } catch (e) { estat.errors.push('Resum ' + nom + ': ' + e.message); }
@@ -251,17 +297,18 @@ async function main() {
     try { D.actualitat = await actualitat(ALL, OFF, parella); D.actualitat_data = AVUI; } catch (e) { estat.errors.push('Actualitat: ' + e.message); }
     try { D.n1 = numero1Setmanes(ALL, OFF); } catch (e) { estat.errors.push('Número 1: ' + e.message); }
     try { D.objectius = await objectius(ALL, OFF, birdies, historial); } catch (e) { estat.errors.push('Objectius: ' + e.message); }
+    try { D.forats = await forats(ALL, cops); } catch (e) { estat.errors.push('Forats: ' + e.message); }
   }
   D.generat = AVUI;
   const out = 'window.PB_DATA = ' + JSON.stringify(D) + ';\n';
   if (/ACPP\d{6}/.test(out)) throw new Error('data.js contindria una llicència: no es desa');
   writeFileSync(DATA_PATH, out);
   estat.fi = new Date().toISOString(); estat.ok = estat.errors.length === 0; estat.resultats = !!h0;
-  writeFileSync(ARREL + 'estat.json', JSON.stringify(estat, null, 1) + '\n');
-  console.log(JSON.stringify(estat, null, 1));
+  desaEstat(ARREL + 'estat.json');
+  console.log(JSON.stringify(Object.assign({}, estat, { cache_forats: undefined }), null, 1));
 }
 main().catch((e) => {
   estat.errors.push('Error general: ' + e.message); estat.ok = false; estat.fi = new Date().toISOString();
-  try { writeFileSync(ARREL + 'estat.json', JSON.stringify(estat, null, 1) + '\n'); } catch (e2) { /* res */ }
+  try { desaEstat(ARREL + 'estat.json'); } catch (e2) { /* res */ }
   console.error(e); process.exit(1);
 });
