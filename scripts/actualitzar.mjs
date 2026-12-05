@@ -238,6 +238,38 @@ async function forats(ALL, cops) {
   return out;
 }
 
+// ---------- Curiositats automàtiques (es recalculen cada nit)
+function curiositats(ALL) {
+  const out = []; const H = holes(); const nf = (x) => String(x).replace('.', ',');
+  const dl = (d) => { const [y, m, dd] = d.split('-'); return +dd + ' ' + ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre', "d'octubre", 'de novembre', 'de desembre'][+m - 1] + ' de ' + y; };
+  // forats: birdies de tot l'equip
+  const F = {};
+  for (const [nom, rows] of Object.entries(ALL)) {
+    const c = H[nom] || {};
+    rows.filter((r) => r.m === 'IN' && r.id).forEach((r) => { const v = c[r.id + '|' + r.cb]; if (!v) return; const k = campForats(r.cr || r.c);
+      v.split(',').forEach((x, i) => { if (x === '') return; const f = F[k + '|' + i] = F[k + '|' + i] || { camp: k, i, n: 0, b: 0, s: 0 }; f.n++; f.s += +x; if (+x <= 2) f.b++; }); });
+  }
+  const fs = Object.values(F).filter((f) => f.n >= 30);
+  if (fs.length) {
+    const mb = fs.slice().sort((a, b) => b.b - a.b)[0];
+    out.push("El forat on l'equip ha fet més birdies és el " + (mb.i + 1) + ' de ' + mb.camp + ': ' + mb.b + ' birdies en ' + mb.n + ' voltes.');
+    const zero = fs.filter((f) => f.b === 0).sort((a, b) => b.n - a.n)[0];
+    if (zero) out.push('Al forat ' + (zero.i + 1) + ' de ' + zero.camp + ' cap Pink Beak hi ha fet mai birdie, i ja hi hem jugat ' + zero.n + ' voltes.');
+    else { const mn = fs.slice().sort((a, b) => a.b / a.n - b.b / b.n)[0]; out.push('El forat més esquiu de birdies és el ' + (mn.i + 1) + ' de ' + mn.camp + ': només ' + mn.b + ' en ' + mn.n + ' voltes.'); }
+    const dur = fs.slice().sort((a, b) => b.s / b.n - a.s / a.n)[0];
+    out.push("El forat més difícil per a l'equip és el " + (dur.i + 1) + ' de ' + dur.camp + ', amb una mitjana de ' + nf((dur.s / dur.n).toFixed(2)) + ' cops.');
+  }
+  // dies i camps
+  const dies = {}, camps = {}; let total = 0, any = 0; const ara = new Date().getFullYear();
+  for (const [nom, rows] of Object.entries(ALL)) rows.forEach((r) => { (dies[r.d] = dies[r.d] || new Set()).add(nom); camps[r.c] = (camps[r.c] || 0) + 1; total++; if (+r.d.slice(0, 4) === ara) any++; });
+  const md = Object.entries(dies).sort((a, b) => b[1].size - a[1].size || b[0].localeCompare(a[0]))[0];
+  if (md) out.push('El dia que més Pink Beaks van jugar alhora va ser el ' + dl(md[0]) + ': ' + md[1].size + ' jugadors.');
+  const mc = Object.entries(camps).sort((a, b) => b[1] - a[1])[0];
+  if (mc) out.push("El camp on l'equip ha jugat més vegades és " + mc[0] + ', amb ' + mc[1] + ' voltes entre tots.');
+  if (any) out.push('Aquest ' + ara + ' entre tots portem ' + any + ' voltes jugades.');
+  return out;
+}
+
 // ---------- Objectius de la temporada (objectius.js)
 function llegirObjectius() {
   try { const w = {}; new Function('window', readFileSync(ARREL + 'objectius.js', 'utf8'))(w); return { L: w.PB_OBJECTIUS || {}, any: String(w.PB_OBJECTIUS_ANY || '2027') }; } catch (e) { estat.avisos.push('objectius.js: ' + e.message); return { L: {}, any: '2027' }; }
@@ -309,6 +341,7 @@ async function main() {
     try { D.n1 = numero1Setmanes(ALL, OFF); } catch (e) { estat.errors.push('Número 1: ' + e.message); }
     try { D.objectius = await objectius(ALL, OFF, cops, historial); } catch (e) { estat.errors.push('Objectius: ' + e.message); }
     try { D.forats = await forats(ALL, cops); } catch (e) { estat.errors.push('Forats: ' + e.message); }
+    try { D.curiositats = curiositats(ALL); } catch (e) { estat.avisos.push('Curiositats: ' + e.message); }
   }
   D.generat = AVUI;
   const out = 'window.PB_DATA = ' + JSON.stringify(D) + ';\n';
