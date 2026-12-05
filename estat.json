@@ -1,5 +1,5 @@
 {
- "inici": "2026-12-05T22:29:07.479Z",
+ "inici": "2026-12-05T22:47:53.169Z",
  "errors": [],
  "avisos": [
   "Sense llicència als secrets: Marta",
@@ -882,7 +882,7 @@
   }
  },
  "forats_nous": 0,
- "fi": "2026-12-05T22:30:36.606Z",
+ "fi": "2026-12-05T22:49:38.733Z",
  "ok": true,
  "resultats": true
 }
