@@ -4,6 +4,7 @@
 //        "volta"    = fer una volta individual d'aquests cops o menys (p. ex. 60)
 //        "proves"   = jugar totes les proves del calendari d'aquests tipus ("proves": ["Interclubs", "Rànquing individual"])
 //        "manual"   = objectiu que s'actualitza a mà: "estat": "fet" o "no" (sense estat = pendent), "nota" = text que es mostra
+//        "bogeys"   = fer una volta individual amb aquest nombre de bogeys o menys (forats de 4 cops o més; X = 6)
 //        "camps_nous" = jugar en aquest nombre de camps on no s'havia jugat mai abans
 //        "ranquing" = posició a Competicions Oficials de pitch.cat ("seccio" = nom de l'apartat), objectiu = posició màxima
 //        "parelles" = millor volta de parelles respecte al par (p. ex. -10)
@@ -60,5 +61,10 @@ window.PB_OBJECTIUS = {
     { "tipus": "hcp", "objectiu": 9.9, "text": "Baixar a handicap 9,9" },
     { "tipus": "camps_nous", "objectiu": 3, "text": "Jugar 3 camps nous" },
     { "tipus": "manual", "text": "Fer bones amistats" }
+  ],
+  "Parra": [
+    { "tipus": "hcp", "objectiu": 4.5, "text": "Baixar a handicap 4,5" },
+    { "tipus": "bogeys", "objectiu": 2, "text": "Fer una volta amb menys de 3 bogeys" },
+    { "tipus": "birdies", "objectiu": 5, "text": "Fer una volta amb més de 4 birdies" }
   ]
 };

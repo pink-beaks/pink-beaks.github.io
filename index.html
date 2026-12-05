@@ -140,6 +140,9 @@ tbody tr:hover td { background: #FDF3F6; }
 .tab:hover { color: var(--ink); }
 @media (max-width: 560px) { .tabs-in { gap: 0; justify-content: space-between; padding: 0 8px; } .tab { font-size: .86rem; padding: 12px 5px 9px; letter-spacing: .01em; } .panel { padding-top: 16px; } }
 .tab .ts { display: block; font-family: var(--sans, inherit); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.fight { display: inline-block; animation: pb-fight 1.6s ease-in-out infinite; }
+@keyframes pb-fight { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .fight { animation: none; } }
 .hint { display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 16px; margin: 14px 0 12px; font-weight: 600; }
 .hint .ic { font-size: 22px; line-height: 1; }
 .hint b { color: var(--pink); }
@@ -432,12 +435,12 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     const byMes = d3.rollup(rows, (v) => d3.mean(v, (d) => d.hcp), (d) => d.mes);
     const prevYearMes = d3.max(rows.filter((d) => d.mes.slice(0, 4) < year), (d) => d.mes);
     const r = ranking(rows);
-    const lider = r[0];
+    const lider = r[0]; const lidersEmp = lider ? r.filter((x) => x.hcp === lider.hcp) : [];
     const millora = r.filter((x) => x.d_any != null).sort((a, b) => a.d_any - b.d_any)[0];
     return {
       mitjana: Math.round(byMes.get(lastMes) * 10) / 10,
       d_any: prevYearMes ? Math.round((byMes.get(lastMes) - byMes.get(prevYearMes)) * 10) / 10 : null,
-      lider, millora,
+      lider, lidersEmp, millora,
     };
   }
 
@@ -453,6 +456,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     set('k-dany', r ? fmtS(r.d_any) : '—', r ? tone(r.d_any) : '');
     set('k-lider', r && r.lider ? fmt1(r.lider.hcp) : '—');
     set('k-lider-nom', r && r.lider ? r.lider.jugador : '—');
+    if (r && r.lidersEmp && r.lidersEmp.length > 1) { const e = document.getElementById('k-lider-nom'); e.replaceChildren(); r.lidersEmp.forEach((x, i) => { if (i) e.appendChild(el('span', 'fight', ' 🥊 ')); e.appendChild(document.createTextNode(x.jugador)); }); e.title = 'Empat al capdamunt!'; }
     set('k-millora', r && r.millora ? fmtS(r.millora.d_any) : '—', r && r.millora ? tone(r.millora.d_any) : '');
     set('k-millora-nom', r && r.millora ? r.millora.jugador : '—');
     const nx = calendari(state.equip, '').find((e) => parseDia(e.data) >= avuiUTC);
@@ -633,6 +637,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       else if (o.tipus === 'volta') { const cb = O.cbs || []; val = cb.length ? Math.min(...cb) : null; fet = val != null && val <= o.objectiu; pct = val == null ? 0 : fet ? 1 : Math.max(0, 1 - (val - o.objectiu) / 10); txt = val == null ? '—' : String(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta individual' : 'Millor volta individual: ' + val + ' cops'; }
       else if (o.tipus === 'proves') { const tp = o.proves || []; const evs = D.calendari.filter((e) => (e.equip === 'Tots' || e.equip === (D.jugadors.find((j) => j.nom === nom) || {}).equip) && tp.some((t) => e.tipus.startsWith(t))); const dies = new Set(O.dates || []); const passades = evs.filter((e) => parseDia(e.data) < avuiUTC); const jug = evs.filter((e) => dies.has(e.data)).length; const perd = passades.filter((e) => !dies.has(e.data)).length; val = jug; pct = evs.length ? jug / evs.length : 0; fet = evs.length > 0 && jug >= evs.length; txt = jug + ' / ' + evs.length; st = fet ? 'Aconseguit!' : perd ? 'N\'ha perdut ' + perd : passades.length ? 'De moment, totes jugades' : 'Encara no ha començat'; if (perd && !fet) it0 = true; }
       else if (o.tipus === 'manual') { fet = o.estat === 'fet'; const no = o.estat === 'no'; pct = fet ? 1 : 0; txt = fet ? '✓' : no ? '✗' : '…'; st = fet ? 'Aconseguit!' : no ? 'No aconseguit' : (o.nota || 'Pendent'); }
+      else if (o.tipus === 'bogeys') { val = O.bogeys != null ? O.bogeys : null; fet = val != null && val <= o.objectiu; pct = val == null ? 0 : fet ? 1 : Math.max(0, 1 - (val - o.objectiu) / 6); txt = val == null ? '—' : String(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta individual' : 'Millor volta: ' + val + ' bogeys o pitjor'; }
       else if (o.tipus === 'camps_nous') { const cn = O.camps_nous || []; val = cn.length; pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit! ' + cn.join(', ') : val ? 'Nous: ' + cn.join(', ') : 'Encara cap camp nou'; }
       else if (o.tipus === 'voltes') { val = n(O.voltes); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'En falten ' + (o.objectiu - val); }
       const it = el('div', 'obj-it' + (fet ? ' fet' : ''));
