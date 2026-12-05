@@ -15,7 +15,7 @@ const PAR = ['FB', 'FS', 'GR', 'GH'];
 const estat = { inici: new Date().toISOString(), errors: [], avisos: [], canvis: [] };
 // la memòria de cops per forat viu dins d'estat.json; si avui no es recalcula, es conserva
 const cacheAntic = () => { try { return JSON.parse(readFileSync(ARREL + 'estat.json', 'utf8')).cache_forats; } catch (e) { return undefined; } };
-const desaEstat = (ruta) => { if (!estat.cache_forats) { const c = cacheAntic(); if (c) estat.cache_forats = c; } writeFileSync(ruta, JSON.stringify(estat, null, 1) + '\n'); };
+const desaEstat = (ruta) => { if (!estat.cache_forats) { const c = HOLES || cacheAntic(); if (c) estat.cache_forats = c; } writeFileSync(ruta, JSON.stringify(estat, null, 1) + '\n'); };
 
 const dorm = (ms) => new Promise((r) => setTimeout(r, ms));
 const avuiMadrid = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date());
@@ -205,9 +205,17 @@ async function actualitat(ALL, OFF, parella) {
 
 // ---------- Forats: mitjana de cops per forat als camps amb 10 voltes individuals o més
 const MIN_FORATS = 10;
+let HOLES = null; // { nom: { 'id|cb': 'c1,...,c18' } }, guardat a estat.json
+const holes = () => { if (!HOLES) { try { HOLES = JSON.parse(readFileSync(ARREL + 'estat.json', 'utf8')).cache_forats || {}; } catch (e) { HOLES = {}; } } return HOLES; };
+async function copsDe(nom, rounds, cops) {
+  const c = holes()[nom] = holes()[nom] || {};
+  const falten = rounds.filter((r) => r.id && c[r.id + '|' + r.cb] == null);
+  if (falten.length) Object.assign(c, await cops(nom, falten));
+  return rounds.map((r) => c[r.id + '|' + r.cb]).filter(Boolean).map((x) => x.split(',').map((v) => (v === '' ? null : +v)));
+}
 const campForats = (raw) => camp(raw) + (/\(NOU\)/.test(raw) ? ' nou' : '');
 async function forats(ALL, cops) {
-  let cache = {}; try { cache = JSON.parse(readFileSync(ARREL + 'estat.json', 'utf8')).cache_forats || {}; } catch (e) { /* primer cop */ }
+  const cache = holes();
   const out = {}; let nous = 0;
   for (const [nom, rows] of Object.entries(ALL)) {
     const IN = rows.filter((r) => r.m === 'IN' && r.cb && r.id);
@@ -234,9 +242,9 @@ async function forats(ALL, cops) {
 function llegirObjectius() {
   try { const w = {}; new Function('window', readFileSync(ARREL + 'objectius.js', 'utf8'))(w); return { L: w.PB_OBJECTIUS || {}, any: String(w.PB_OBJECTIUS_ANY || '2027') }; } catch (e) { estat.avisos.push('objectius.js: ' + e.message); return { L: {}, any: '2027' }; }
 }
-async function objectius(ALL, OFF, birdies, historial) {
+async function objectius(ALL, OFF, cops, historial) {
   const { L, any } = llegirObjectius(); const ini = any + '-01-01', fi = any + '-12-31';
-  const cache = D.birdies_cache || {}; const out = {};
+  const out = {}; delete D.birdies_cache;
   const desAnt = (D.mesos.find((m) => m.mes === (+any - 1) + '-12') || {}).hcp || {};
   for (const nom of Object.keys(L)) {
     const rs = (ALL[nom] || []).filter((r) => r.d >= ini && r.d <= fi && r.cb);
@@ -244,16 +252,19 @@ async function objectius(ALL, OFF, birdies, historial) {
     const abans = new Set((ALL[nom] || []).filter((r) => r.d < ini).map((r) => campForats(r.cr || r.c)));
     const nous = [...new Set(rs.map((r) => campForats(r.cr || r.c)))].filter((c) => !abans.has(c));
     const o = { sense_dades: !ALL[nom], camps_nous: nous, cbs: IN.map((r) => r.cb), dates: [...new Set(rs.map((r) => r.d))], voltes: rs.length, sota_par: IN.filter((r) => r.cb < 54).length, parelles: P.length ? Math.min(...P.map((r) => r.cb)) - 54 : null, hcp: OFF[nom] != null ? OFF[nom] : null, hcp_ini: desAnt[nom] != null ? desAnt[nom] : null, birdies: 0 };
-    if (L[nom].some((x) => x.tipus === 'birdies')) {
-      const c = cache[nom] = cache[nom] || {};
-      for (const r of IN) { if (!r.id) continue; const k = r.id + '|' + r.cb; if (c[k] == null) { try { const b = await birdies(nom, r.id, r.cb); if (b != null) c[k] = b; } catch (e) { /* res */ } } if (c[k] != null && c[k] > o.birdies) o.birdies = c[k]; }
+    if (L[nom].some((x) => x.tipus === 'birdies' || x.tipus === 'bogeys')) {
+      try {
+        const vs = await copsDe(nom, IN, cops);
+        // birdie o millor = 2 cops o menys; bogey o pitjor = 4 cops o més (X compta com a 6)
+        vs.forEach((v) => { const b = v.filter((x) => x != null && x <= 2).length, g = v.filter((x) => x != null && x >= 4).length; if (b > o.birdies) o.birdies = b; if (o.bogeys == null || g < o.bogeys) o.bogeys = g; });
+      } catch (e) { estat.avisos.push('Cops per forat ' + nom + ': ' + e.message); }
     }
     for (const g of L[nom].filter((x) => x.tipus === 'ranquing' && x.seccio)) {
       try { const Hs = await historial(nom); const k = Object.keys(Hs).find((t) => norm(t).includes(norm(g.seccio))); const v = k ? Hs[k][any] : null; (o.rank = o.rank || {})[g.seccio] = v || null; } catch (e) { estat.avisos.push('Historial ' + nom + ': ' + e.message); }
     }
     out[nom] = o;
   }
-  D.birdies_cache = cache; return out;
+  return out;
 }
 
 function numero1Setmanes(ALL, OFF) {
@@ -296,7 +307,7 @@ async function main() {
     D.resultats = R; D.hcp_min = MIN; D.resultats_actualitzat = AVUI;
     try { D.actualitat = await actualitat(ALL, OFF, parella); D.actualitat_data = AVUI; } catch (e) { estat.errors.push('Actualitat: ' + e.message); }
     try { D.n1 = numero1Setmanes(ALL, OFF); } catch (e) { estat.errors.push('Número 1: ' + e.message); }
-    try { D.objectius = await objectius(ALL, OFF, birdies, historial); } catch (e) { estat.errors.push('Objectius: ' + e.message); }
+    try { D.objectius = await objectius(ALL, OFF, cops, historial); } catch (e) { estat.errors.push('Objectius: ' + e.message); }
     try { D.forats = await forats(ALL, cops); } catch (e) { estat.errors.push('Forats: ' + e.message); }
   }
   D.generat = AVUI;
