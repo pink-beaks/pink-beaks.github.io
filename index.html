@@ -143,6 +143,16 @@ tbody tr:hover td { background: #FDF3F6; }
 .fight { display: inline-block; animation: pb-fight 1.6s ease-in-out infinite; }
 @keyframes pb-fight { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fight { animation: none; } }
+.cur { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--pink-strong); border-radius: 12px; padding: 12px 16px; margin: 0 0 18px; }
+.cur .ic { font-size: 24px; line-height: 1.1; }
+.cur .lb { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--pink-strong); }
+.cur .tx { font-weight: 600; line-height: 1.4; }
+.cur-pop { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; width: min(440px, calc(100vw - 24px)); background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 44px 16px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.28); animation: pb-up .35s ease-out; }
+.cur-pop .lb { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--pink); margin-bottom: 4px; }
+.cur-pop .tx { font-weight: 600; line-height: 1.4; }
+.cur-pop button { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; }
+@keyframes pb-up { from { transform: translate(-50%, 30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cur-pop { animation: none; } }
 .hint { display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 16px; margin: 14px 0 12px; font-weight: 600; }
 .hint .ic { font-size: 22px; line-height: 1; }
 .hint b { color: var(--pink); }
@@ -283,6 +293,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
 
 <div class="wrap">
   <div class="panel" id="handicaps" role="tabpanel" aria-labelledby="t-handicaps">
+  <div class="cur" id="cur" hidden><span class="ic" aria-hidden="true">💡</span><div><div class="lb">Curiositat del dia</div><div class="tx" id="cur-tx"></div></div></div>
   <div class="tiles">
     <div class="tile"><h3>Mitjana de l'equip</h3><span class="big" id="k-mitjana">—</span><span class="sub"><span id="k-dany">—</span> vs desembre passat</span></div>
     <div class="tile t2"><h3>Millor handicap</h3><span class="big" id="k-lider">—</span><span class="sub" id="k-lider-nom">—</span></div>
@@ -383,6 +394,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="fotos.js"></script>
+<script>document.write('<script src="curiositats.js?v=' + Date.now() + '"><\/script>');</script>
 <script>document.write('<script src="objectius.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 (function () {
@@ -619,14 +631,47 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     draw();
   }
 
+  // ---- Curiositat del dia: teves (curiositats.js) + automàtiques (cada nit) + objectius
+  function curiositatsTotes() {
+    const L = [];
+    (window.PB_CURIOSITATS || []).forEach((t) => L.push({ t, k: 'c' }));
+    (D.curiositats || []).forEach((t) => L.push({ t, k: 'a' }));
+    Object.entries(window.PB_OBJECTIUS || {}).forEach(([nom, gs]) => {
+      if (!D.jugadors.some((j) => j.nom === nom)) return; const O = objDades(nom);
+      gs.forEach((o) => { if (o.tipus === 'manual' && !o.estat) return; const a = avalua(nom, o, O);
+        if (a.fet) L.push({ t: '🎯 ' + nom + ' ja ha complert un dels seus objectius: «' + o.text + '».', k: 'o', top: true });
+        else if (a.pct >= 0.75) L.push({ t: '🔥 ' + nom + ' és a prop del seu objectiu «' + o.text + '»: ' + a.txt + '.', k: 'o', top: true }); });
+    });
+    return L;
+  }
+  function curiositatAvui() {
+    const L = curiositatsTotes(); if (!L.length) return null;
+    const dia = Math.floor(avuiUTC / 864e5);
+    const tops = L.filter((x) => x.top);
+    if (tops.length && dia % 2 === 0) return tops[(dia / 2) % tops.length];   // els objectius surten cada dos dies
+    const R = L.filter((x) => !x.top); if (!R.length) return tops[dia % tops.length];
+    // ordre barrejat però fix per a cada volta completa: no es repeteix cap fins que surten totes
+    const cicle = Math.floor(dia / R.length), pos = dia % R.length;
+    let seed = cicle * 9301 + 49297; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const ord = R.map((x, i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    return R[ord[pos]];
+  }
+  function drawCuriositat() {
+    const c = curiositatAvui(); const box = document.getElementById('cur'); if (!c) { box.hidden = true; return; }
+    document.getElementById('cur-tx').textContent = c.t; box.hidden = false;
+    let vista = null; try { vista = localStorage.getItem('pb-cur-dia'); } catch (e) { /* res */ }
+    const avuiK = String(avuiUTC); if (vista === avuiK) return;
+    const pop = el('div', 'cur-pop'); pop.setAttribute('role', 'status');
+    const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tancar');
+    pop.append(el('div', 'lb', '💡 Curiositat del dia'), el('div', 'tx', c.t), x);
+    const tanca = () => { pop.remove(); try { localStorage.setItem('pb-cur-dia', avuiK); } catch (e) { /* res */ } };
+    x.addEventListener('click', tanca); setTimeout(tanca, 15000);
+    document.body.appendChild(pop);
+  }
+
   // ---- Objectius 2027
   const OBJ_ANY = String(window.PB_OBJECTIUS_ANY || '2027');
-  function drawObjectius(nom, body) {
-    const L = (window.PB_OBJECTIUS || {})[nom]; if (!L || !L.length) return;
-    const O = Object.assign({}, ((D.objectius || {})[nom]) || {}); if (O.hcp == null) { const mm = D.mesos[D.mesos.length - 1]; if (mm && mm.hcp[nom] != null) O.hcp = mm.hcp[nom]; }
-    body.appendChild(el('h5', '', 'Objectius ' + OBJ_ANY));
-    const box = el('div', 'obj');
-    L.forEach((o) => {
+  function avalua(nom, o, O) {
       let val = null, pct = 0, fet = false, txt = '', st = '', it0 = false;
       const n = (v) => (v == null ? 0 : v);
       if (o.tipus === 'birdies') { val = n(O.birdies); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'Millor volta: ' + val + (val === 1 ? ' birdie' : ' birdies'); }
@@ -640,10 +685,21 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       else if (o.tipus === 'bogeys') { val = O.bogeys != null ? O.bogeys : null; fet = val != null && val <= o.objectiu; pct = val == null ? 0 : fet ? 1 : Math.max(0, 1 - (val - o.objectiu) / 6); txt = val == null ? '—' : String(val); st = fet ? 'Aconseguit!' : val == null ? 'Encara cap volta individual' : 'Millor volta: ' + val + ' bogeys o pitjor'; }
       else if (o.tipus === 'camps_nous') { const cn = O.camps_nous || []; val = cn.length; pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit! ' + cn.join(', ') : val ? 'Nous: ' + cn.join(', ') : 'Encara cap camp nou'; }
       else if (o.tipus === 'voltes') { val = n(O.voltes); pct = val / o.objectiu; fet = val >= o.objectiu; txt = val + ' / ' + o.objectiu; st = fet ? 'Aconseguit!' : 'En falten ' + (o.objectiu - val); }
+      if (O.sense_dades && o.tipus !== 'manual' && o.tipus !== 'hcp') st = 'Sense permís per veure els seus resultats a pitch.cat';
+      return { val, pct: Math.max(0, Math.min(1, pct || 0)), fet, txt, st };
+  }
+  function objDades(nom) { const O = Object.assign({}, ((D.objectius || {})[nom]) || {}); if (O.hcp == null) { const mm = D.mesos[D.mesos.length - 1]; if (mm && mm.hcp[nom] != null) O.hcp = mm.hcp[nom]; } return O; }
+
+  function drawObjectius(nom, body) {
+    const L = (window.PB_OBJECTIUS || {})[nom]; if (!L || !L.length) return;
+    const O = objDades(nom);
+    body.appendChild(el('h5', '', 'Objectius ' + OBJ_ANY));
+    const box = el('div', 'obj');
+    L.forEach((o) => {
+      const { pct, fet, txt, st } = avalua(nom, o, O);
       const it = el('div', 'obj-it' + (fet ? ' fet' : ''));
       const top = el('div', 'top'); top.append(el('span', 'tt', o.text), el('span', 'val', txt)); it.appendChild(top);
       const bar = el('div', 'bar'); const fill = el('i'); fill.style.width = Math.round(Math.max(0, Math.min(1, pct)) * 100) + '%'; bar.appendChild(fill); it.appendChild(bar);
-      if (O.sense_dades && o.tipus !== 'manual' && o.tipus !== 'hcp') st = 'Sense permís per veure els seus resultats a pitch.cat';
       it.appendChild(el('div', 'st', (fet ? '✓ ' : '') + st));
       box.appendChild(it);
     });
@@ -864,6 +920,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1), false));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => drawChart(long()), 150); });
   showTab(location.hash.slice(1), false);
+  try { drawCuriositat(); } catch (e) { /* res */ }
 })();
 </script>
 </body>
