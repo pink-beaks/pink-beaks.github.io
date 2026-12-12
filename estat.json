@@ -1,19 +1,12 @@
 {
- "inici": "2026-12-11T03:54:51.677Z",
+ "inici": "2026-12-12T03:43:09.505Z",
  "errors": [],
  "avisos": [
   "Sense llicència als secrets: Marta",
   "Sense llicència als secrets: Nona",
   "Sense llicència als secrets: Carlota"
  ],
- "canvis": [
-  "Gery: -2.2 → -2",
-  "Jorge: 0.3 → 0.5",
-  "Leti: 12 → 12.2",
-  "Mitzy: 15 → 15.2",
-  "Olga: 11.7 → 11.9",
-  "Xoldi: -3.9 → -3.7"
- ],
+ "canvis": [],
  "cache_forats": {
   "Oriol": {
    "34066|67": "3,6,5,4,6,3,3,3,4,4,3,3,2,4,3,5,5,3",
@@ -912,8 +905,8 @@
    "44656|77": "4,4,3,4,3,4,4,4,5,6,5,5,6,5,4,4,4,6"
   }
  },
- "forats_nous": 8,
- "fi": "2026-12-11T03:56:40.539Z",
+ "forats_nous": 0,
+ "fi": "2026-12-12T03:44:57.473Z",
  "ok": true,
  "resultats": true
 }
