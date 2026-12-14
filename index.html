@@ -143,6 +143,20 @@ tbody tr:hover td { background: #FDF3F6; }
 .fight { display: inline-block; animation: pb-fight 1.6s ease-in-out infinite; }
 @keyframes pb-fight { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .fight { animation: none; } }
+.ahir-fons { position: fixed; inset: 0; z-index: 70; background: rgba(23,19,31,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ahir { position: relative; width: min(620px, 100%); max-height: 90vh; overflow: auto; background: var(--cream, #FAF5EC); border-radius: 22px; padding: 28px 26px 22px; border-top: 8px solid var(--pink-strong); box-shadow: 0 16px 40px rgba(0,0,0,.3); animation: pb-up2 .3s ease-out; }
+@keyframes pb-up2 { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ahir { animation: none; } }
+.ahir .lb { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 2.4rem; line-height: 1; padding-right: 40px; }
+.ahir .tt { color: var(--muted); font-size: 15px; margin: 6px 0 18px; }
+.ahir .x { position: absolute; top: 16px; right: 16px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: 18px; cursor: pointer; }
+.ahir-ll { display: grid; gap: 10px; }
+.ahir-r { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--pink-strong); border-radius: 12px; padding: 14px 16px; }
+.ahir-r.par { border-left-color: var(--blue); }
+.ahir-r .nm { font-size: 18px; } .ahir-r .inf { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ahir-r .res { text-align: right; white-space: nowrap; } .ahir-r .cb { display: block; font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; } .ahir-r .cn { font-size: 11px; color: var(--muted); }
+.ahir .veure { margin-top: 18px; width: 100%; font: inherit; font-weight: 700; font-size: 16px; padding: 14px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+@media (max-width: 560px) { .ahir { padding: 24px 16px 16px; } .ahir .lb { font-size: 1.9rem; } .ahir-r .nm { font-size: 16px; } .ahir-r .cb { font-size: 1.9rem; } }
 .cur { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--pink-strong); border-radius: 12px; padding: 12px 16px; margin: 0 0 18px; }
 .cur .ic { font-size: 24px; line-height: 1.1; }
 .cur .lb { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--pink-strong); }
@@ -153,6 +167,10 @@ tbody tr:hover td { background: #FDF3F6; }
 .cur-pop button { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; cursor: pointer; }
 @keyframes pb-up { from { transform: translate(-50%, 30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cur-pop { animation: none; } }
+.hmov { font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hmov.good { color: var(--good); } .hmov.bad { color: var(--bad); } .hmov.eq { color: var(--muted); } .hmov.nd { color: var(--line); }
+.mides { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .05em; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+.mides.eppa { background: #E6F1FB; color: #0C447C; } .mides.acpp { background: #FBEAF0; color: #72243E; }
 .hint { display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 16px; margin: 14px 0 12px; font-weight: 600; }
 .hint .ic { font-size: 22px; line-height: 1; }
 .hint b { color: var(--pink); }
@@ -293,9 +311,8 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
 
 <div class="wrap">
   <div class="panel" id="handicaps" role="tabpanel" aria-labelledby="t-handicaps">
-  <div class="cur" id="cur" hidden><span class="ic" aria-hidden="true">💡</span><div><div class="lb">Curiositat del dia</div><div class="tx" id="cur-tx"></div></div></div>
   <div class="tiles">
-    <div class="tile"><h3>Mitjana de l'equip</h3><span class="big" id="k-mitjana">—</span><span class="sub"><span id="k-dany">—</span> vs desembre passat</span></div>
+    <div class="tile"><h3>Mitjana de l'equip</h3><span class="big" id="k-mitjana">—</span><span class="sub"><span id="k-dany">—</span> vs el mes passat</span></div>
     <div class="tile t2"><h3>Millor handicap</h3><span class="big" id="k-lider">—</span><span class="sub" id="k-lider-nom">—</span></div>
     <div class="tile t3"><h3>Més millora aquest any</h3><span class="big" id="k-millora">—</span><span class="sub" id="k-millora-nom">—</span></div>
     <div class="tile t4" id="tile-next" title="Veure el calendari"><h3>Propera prova</h3><span class="big" id="k-next">—</span><span class="sub" id="k-next-nom">—</span></div>
@@ -361,7 +378,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     <h2>La setmana</h2>
     <div class="wk-nav"><button type="button" class="wk-btn" id="wk-prev" aria-label="Setmana anterior">‹</button><span id="wk-label">—</span><button type="button" class="wk-btn" id="wk-next" aria-label="Setmana següent">›</button></div>
     <div class="tiles act-tiles" id="act-week"></div>
-    <div class="act-box" style="margin-bottom:12px"><h3>Voltes de la setmana</h3><div class="leg-mod"><span style="--c: var(--pink-strong)">Individual</span><span style="--c: var(--blue)">Parelles (fourball, foursome, greensome)</span></div><div class="tablewrap"><table id="act-voltes-set"><thead><tr><th>Data</th><th>Jugador</th><th>Torneig</th><th>Camp</th><th>Mod.</th><th class="num">Cops</th><th class="num">Nets</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="act-box" style="margin-bottom:12px"><h3>Voltes de la setmana</h3><div class="leg-mod"><span style="--c: var(--pink-strong)">Individual</span><span style="--c: var(--blue)">Parelles (fourball, foursome, greensome)</span></div><div class="tablewrap"><table id="act-voltes-set"><thead><tr><th>Data</th><th>Jugador</th><th>Torneig</th><th>Camp</th><th>Mod.</th><th class="num">Cops</th><th class="num">Nets</th><th class="num">HCP</th></tr></thead><tbody></tbody></table></div></div>
     <div class="act-cols">
       <div class="act-box"><h3>Moviments del HCP · setmana</h3><ol class="act-list" id="act-hc"></ol></div>
       <div class="act-box"><h3>Moviments del HCP · <span id="act-mes-nom">mes</span></h3><ol class="act-list" id="act-mes"></ol></div>
@@ -394,7 +411,6 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>document.write('<script src="data.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="fotos.js"></script>
-<script>document.write('<script src="curiositats.js?v=' + Date.now() + '"><\/script>');</script>
 <script>document.write('<script src="objectius.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 (function () {
@@ -445,13 +461,13 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     if (!rows.length) return null;
     const lastMes = d3.max(rows, (d) => d.mes), year = lastMes.slice(0, 4);
     const byMes = d3.rollup(rows, (v) => d3.mean(v, (d) => d.hcp), (d) => d.mes);
-    const prevYearMes = d3.max(rows.filter((d) => d.mes.slice(0, 4) < year), (d) => d.mes);
+    const prevMes = d3.max(rows.filter((d) => d.mes < lastMes), (d) => d.mes);
     const r = ranking(rows);
     const lider = r[0]; const lidersEmp = lider ? r.filter((x) => x.hcp === lider.hcp) : [];
     const millora = r.filter((x) => x.d_any != null).sort((a, b) => a.d_any - b.d_any)[0];
     return {
       mitjana: Math.round(byMes.get(lastMes) * 10) / 10,
-      d_any: prevYearMes ? Math.round((byMes.get(lastMes) - byMes.get(prevYearMes)) * 10) / 10 : null,
+      d_any: prevMes ? Math.round((byMes.get(lastMes) - byMes.get(prevMes)) * 10) / 10 : null,
       lider, lidersEmp, millora,
     };
   }
@@ -582,7 +598,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
         const dt = parseDia(e.data);
         const row = el('div', 'ev ' + (ty[e.tipus] || '') + (dt < avuiUTC ? ' past' : '') + (next && e === next ? ' is-next' : ''));
         const dd = el('div', 'dd'); dd.append(el('b', '', String(dt.getUTCDate())), el('span', '', DIES[dt.getUTCDay()]));
-        const info = el('div'); info.append(el('div', 'pr', e.prova), el('div', 'cp', e.camp));
+        const info = el('div'); const cp = el('div', 'cp', e.camp); if (e.mides) { const m = el('span', 'mides ' + e.mides.toLowerCase(), e.mides === 'EPPA' ? 'Mides EPPA' : 'Mides catalanes'); m.title = e.mides === 'EPPA' ? 'Mides EPPA (European Pitch and Putt Association)' : 'Mides catalanes (ACPP)'; cp.appendChild(m); } info.append(el('div', 'pr', e.prova), cp);
         const eq = el('div', 'eq'); eq.appendChild(tagEquip(e.equip));
         row.append(dd, info, eq); box.appendChild(row);
       });
@@ -631,42 +647,35 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
     draw();
   }
 
-  // ---- Curiositat del dia: teves (curiositats.js) + automàtiques (cada nit) + objectius
-  function curiositatsTotes() {
-    const L = [];
-    (window.PB_CURIOSITATS || []).forEach((t) => L.push({ t, k: 'c' }));
-    (D.curiositats || []).forEach((t) => L.push({ t, k: 'a' }));
-    Object.entries(window.PB_OBJECTIUS || {}).forEach(([nom, gs]) => {
-      if (!D.jugadors.some((j) => j.nom === nom)) return; const O = objDades(nom);
-      gs.forEach((o) => { if (o.tipus === 'manual' && !o.estat) return; const a = avalua(nom, o, O);
-        if (a.fet) L.push({ t: '🎯 ' + nom + ' ja ha complert un dels seus objectius: «' + o.text + '».', k: 'o', top: true });
-        else if (a.pct >= 0.75) L.push({ t: '🔥 ' + nom + ' és a prop del seu objectiu «' + o.text + '»: ' + a.txt + '.', k: 'o', top: true }); });
+  // ---- Pop-up "Qui va jugar ahir": surt un cop al dia si algú de l'equip va jugar ahir
+  function quiVaJugarAhir() {
+    const a = new Date(); a.setDate(a.getDate() - 1);
+    const ahir = a.getFullYear() + '-' + String(a.getMonth() + 1).padStart(2, '0') + '-' + String(a.getDate()).padStart(2, '0');
+    const vs = []; Object.values((D.actualitat || {}).setmanes || {}).forEach((S) => (S.v || []).forEach((u) => { if (u[0] === ahir) vs.push(u); }));
+    if (!vs.length) return;
+    let vista = null; try { vista = localStorage.getItem('pb-ahir'); } catch (e) { /* res */ }
+    if (vista === ahir) return;
+    vs.sort((x, y) => (y[4] === 'IN') - (x[4] === 'IN') || (x[6] || 99) - (y[6] || 99));
+    const fons = el('div', 'ahir-fons'); const pop = el('div', 'ahir'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Qui va jugar ahir');
+    const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tancar');
+    const nj = new Set(vs.flatMap((u) => u[1].split(' i '))).size;
+    pop.append(el('div', 'lb', '⛳ Qui va jugar ahir'), el('div', 'tt', nj + (nj === 1 ? ' Pink Beak' : ' Pink Beaks') + ' a la pista · ' + dataLabel(ahir)), x);
+    const llista = el('div', 'ahir-ll');
+    vs.forEach((u) => {
+      const isInd = u[4] === 'IN'; const f = el('div', 'ahir-r ' + (isInd ? 'ind' : 'par'));
+      const ncol = el('div', 'nm'); const mv = u[8] || {};
+      u[1].split(' i ').forEach((n, k) => { if (k) ncol.append(' i '); ncol.appendChild(el('b', '', n)); const m = mv[n]; if (m && isInd) { ncol.append(' '); ncol.appendChild(hcpMov(m[0], m[1])); } });
+      const info = el('div', 'inf', u[3] + ' · ' + (MOD[u[4]] || u[4]));
+      const res = el('div', 'res'); res.append(el('span', 'cb', u[6] != null ? String(u[6]) : '—'), el('span', 'cn', u[7] != null ? 'net ' + u[7] : ''));
+      const esq = el('div'); esq.append(ncol, info); f.append(esq, res); llista.appendChild(f);
     });
-    return L;
-  }
-  function curiositatAvui() {
-    const L = curiositatsTotes(); if (!L.length) return null;
-    const dia = Math.floor(avuiUTC / 864e5);
-    const tops = L.filter((x) => x.top);
-    if (tops.length && dia % 2 === 0) return tops[(dia / 2) % tops.length];   // els objectius surten cada dos dies
-    const R = L.filter((x) => !x.top); if (!R.length) return tops[dia % tops.length];
-    // ordre barrejat però fix per a cada volta completa: no es repeteix cap fins que surten totes
-    const cicle = Math.floor(dia / R.length), pos = dia % R.length;
-    let seed = cicle * 9301 + 49297; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    const ord = R.map((x, i) => [rnd(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-    return R[ord[pos]];
-  }
-  function drawCuriositat() {
-    const c = curiositatAvui(); const box = document.getElementById('cur'); if (!c) { box.hidden = true; return; }
-    document.getElementById('cur-tx').textContent = c.t; box.hidden = false;
-    let vista = null; try { vista = localStorage.getItem('pb-cur-dia'); } catch (e) { /* res */ }
-    const avuiK = String(avuiUTC); if (vista === avuiK) return;
-    const pop = el('div', 'cur-pop'); pop.setAttribute('role', 'status');
-    const x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Tancar');
-    pop.append(el('div', 'lb', '💡 Curiositat del dia'), el('div', 'tx', c.t), x);
-    const tanca = () => { pop.remove(); try { localStorage.setItem('pb-cur-dia', avuiK); } catch (e) { /* res */ } };
-    x.addEventListener('click', tanca); setTimeout(tanca, 15000);
-    document.body.appendChild(pop);
+    pop.appendChild(llista);
+    const btn = el('button', 'veure', 'Veure tota la setmana'); btn.type = 'button'; pop.appendChild(btn);
+    const tanca = () => { fons.remove(); try { localStorage.setItem('pb-ahir', ahir); } catch (e) { /* res */ } };
+    x.addEventListener('click', tanca); fons.addEventListener('click', (e) => { if (e.target === fons) tanca(); });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { tanca(); document.removeEventListener('keydown', esc); } });
+    btn.addEventListener('click', () => { tanca(); showTab('actualitat', true); });
+    fons.appendChild(pop); document.body.appendChild(fons); x.focus();
   }
 
   // ---- Objectius 2027
@@ -704,6 +713,18 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       box.appendChild(it);
     });
     body.appendChild(box);
+  }
+
+  // canvi de handicap d'una volta (HPEI → HPEF): ▼ verd si baixa, ▲ vermell si puja, = si es manté
+  function hcpMov(hi, hf) {
+    const sp = el('span', 'hmov');
+    if (hi == null || hf == null) { sp.textContent = '—'; sp.classList.add('nd'); return sp; }
+    const d = Math.round((hf - hi) * 10) / 10;
+    if (d < 0) { sp.textContent = '▼ ' + fmt1(-d); sp.classList.add('good'); }
+    else if (d > 0) { sp.textContent = '▲ ' + fmt1(d); sp.classList.add('bad'); }
+    else { sp.textContent = '='; sp.classList.add('eq'); }
+    sp.title = 'HCP ' + fmt1(hi) + ' → ' + fmt1(hf);
+    return sp;
   }
 
   const MOD = { IN: 'Individual', FB: 'Fourball', FS: 'Foursome', GR: 'Greensome', GH: 'Greensome' };
@@ -773,7 +794,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       body.appendChild(el('h5', '', 'Últims torneigs'));
       const lm = el('div', 'leg-mod'); const a1 = el('span', '', 'Individual'); a1.style.setProperty('--c', 'var(--pink-strong)'); const a2 = el('span', '', 'Parelles (fourball, foursome, greensome)'); a2.style.setProperty('--c', 'var(--blue)'); lm.append(a1, a2); body.appendChild(lm);
       const wrap = el('div', 'tablewrap'); const t = el('table');
-      const th = el('thead'); const hr = el('tr'); ['Data', 'Torneig', 'Camp', 'Mod.', 'Cops', 'Nets'].forEach((h, i) => hr.appendChild(el('th', i >= 4 ? 'num' : '', h))); th.appendChild(hr); t.appendChild(th);
+      const th = el('thead'); const hr = el('tr'); ['Data', 'Torneig', 'Camp', 'Mod.', 'Cops', 'Nets', 'HCP'].forEach((h, i) => hr.appendChild(el('th', i >= 4 ? 'num' : '', h))); th.appendChild(hr); t.appendChild(th);
       const tb = el('tbody');
       R.u.forEach((u) => {
         const isInd = u[3] === 'IN'; const r = el('tr', isInd ? 'r-ind' : 'r-par'); r.style.cursor = 'default';
@@ -783,10 +804,11 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
         const md = el('td'); md.appendChild(el('span', 'mod ' + (isInd ? 'ind' : 'par'), (MOD[u[3]] || u[3]) + ' · ' + u[4])); r.appendChild(md);
         const cb = el('td', 'num', String(u[5])); cb.style.fontWeight = '700'; r.appendChild(cb);
         r.appendChild(el('td', 'num', String(u[6])));
+        const hm = el('td', 'num'); hm.appendChild(hcpMov(u[7], u[8])); r.appendChild(hm);
         tb.appendChild(r);
       });
       t.appendChild(tb); wrap.appendChild(t); body.appendChild(wrap);
-      body.appendChild(el('p', 'note', 'Cops = resultat brut de la volta. ST = stableford, ME = medal. Resultats de pitch.cat, actualitzats el ' + dataLabel(D.resultats_actualitzat) + '.'));
+      body.appendChild(el('p', 'note', 'Cops = resultat brut de la volta. HCP = com va canviar el handicap amb aquella volta (▼ baixa, ▲ puja, = es manté). ST = stableford, ME = medal. Resultats de pitch.cat, actualitzats el ' + dataLabel(D.resultats_actualitzat) + '.'));
     }
     ov.hidden = false;
     ov.querySelector('.close').focus();
@@ -859,8 +881,10 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
       r.appendChild(el('td', '', u[3]));
       const md = el('td'); md.appendChild(el('span', 'mod ' + (isInd ? 'ind' : 'par'), (MOD[u[4]] || u[4]) + ' · ' + u[5])); r.appendChild(md);
       const cb = el('td', 'num', u[6] != null ? String(u[6]) : '—'); cb.style.fontWeight = '700'; r.appendChild(cb);
-      r.appendChild(el('td', 'num', u[7] != null ? String(u[7]) : '—')); vb.appendChild(r); });
-    if (!(S.v || []).length) { const r = el('tr'); const c = el('td', '', 'Les voltes de cada setmana sortiran a partir de la propera actualització.'); c.colSpan = 7; r.appendChild(c); vb.appendChild(r); }
+      r.appendChild(el('td', 'num', u[7] != null ? String(u[7]) : '—'));
+      const hm = el('td', 'num'); const mv = u[8] || {}; u[1].split(' i ').forEach((n, k) => { if (k) hm.appendChild(el('br')); const m = mv[n] || []; const x = hcpMov(m[0], m[1]); if (u[1].includes(' i ')) x.title = n + ': ' + x.title; hm.appendChild(x); }); r.appendChild(hm);
+      vb.appendChild(r); });
+    if (!(S.v || []).length) { const r = el('tr'); const c = el('td', '', 'Les voltes de cada setmana sortiran a partir de la propera actualització.'); c.colSpan = 8; r.appendChild(c); vb.appendChild(r); }
     const hc = document.getElementById('act-hc'); hc.replaceChildren();
     const baixen = S.hc.filter((x) => x[1] < 0), pugen = S.hc.filter((x) => x[1] > 0);
     baixen.slice(0, 6).forEach((x) => hc.appendChild(li([nmEl(x[0])], el('span', 'good', fmtS(x[1])), fmt1(x[2]) + ' → ' + fmt1(x[3]))));
@@ -920,7 +944,7 @@ footer { font-size: 12px; color: var(--muted); border-top: 2px solid var(--ink);
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1), false));
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => drawChart(long()), 150); });
   showTab(location.hash.slice(1), false);
-  try { drawCuriositat(); } catch (e) { /* res */ }
+  try { quiVaJugarAhir(); } catch (e) { /* res */ }
 })();
 </script>
 </body>
