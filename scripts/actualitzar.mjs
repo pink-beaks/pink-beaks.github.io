@@ -163,7 +163,7 @@ async function resumJugador(nom, rows, parella) {
   const cnt = {}; rows.forEach((r) => { cnt[r.c] = (cnt[r.c] || 0) + 1; }); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const bf = bst(FB); let bfp = null; if (bf && bf.id) { try { bfp = (await parella(nom, bf.id)) || 'parella no identificada'; } catch (e) { bfp = 'parella no identificada'; } }
   const l10 = allIN.slice(0, 10).map((r) => r.cb).sort((a, b) => a - b).slice(0, 5);
-  return { g: l10.length ? r1(l10.reduce((t, x) => t + x, 0) / l10.length) : null, gn: Math.min(10, allIN.length), n: rows.length, n12: s.filter((r) => r.d >= DES).length, m5: avg(IN.slice(0, 5)), m5p: IN.length >= 10 ? avg(IN.slice(5, 10)) : null, k5: Math.min(5, IN.length), bi: pick(bst(allIN)), bf: pickp(bf), bfp, top, u: s.slice(0, 10).map((r) => [r.d, r.t, r.c, r.m, r.f, r.cb, r.cn]) };
+  return { g: l10.length ? r1(l10.reduce((t, x) => t + x, 0) / l10.length) : null, gn: Math.min(10, allIN.length), n: rows.length, n12: s.filter((r) => r.d >= DES).length, m5: avg(IN.slice(0, 5)), m5p: IN.length >= 10 ? avg(IN.slice(5, 10)) : null, k5: Math.min(5, IN.length), bi: pick(bst(allIN)), bf: pickp(bf), bfp, top, u: s.slice(0, 10).map((r) => [r.d, r.t, r.c, r.m, r.f, r.cb, r.cn, r.hi, r.hf]) };
 }
 function minHistoric(rows) {
   let i = 0; while (i < rows.length && !/\(\+\)/.test(rows[i].hiraw) && (rows[i].hi == null || rows[i].hi < 1)) i++;
@@ -190,8 +190,8 @@ async function actualitat(ALL, OFF, parella) {
     const vist = new Map();
     for (const r of rs.slice().sort((a, b) => (a.dt < b.dt ? 1 : a.dt > b.dt ? -1 : 0))) {
       const k = PAR.includes(r.m) && r.id ? r.id + '|' + r.m + '|' + r.cb : null;
-      if (k && vist.has(k)) { const row = vist.get(k); if (!row[1].split(' i ').includes(r.nom)) row[1] += ' i ' + r.nom; continue; }
-      const row = [r.d, r.nom, r.t, r.c, r.m, r.f, r.cb, r.cn]; vist.set(k || Symbol(), row);
+      if (k && vist.has(k)) { const row = vist.get(k); if (!row[1].split(' i ').includes(r.nom)) row[1] += ' i ' + r.nom; row[8][r.nom] = [r.hi, r.hf]; continue; }
+      const row = [r.d, r.nom, r.t, r.c, r.m, r.f, r.cb, r.cn, { [r.nom]: [r.hi, r.hf] }]; vist.set(k || Symbol(), row);
     }
     const v = [...vist.values()];
     S[w] = { v, n: Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), bi: pickR(best(IN)), bp: bpo || null, bf: pickR(best(IN.filter((r) => FEM.has(r.nom)))) || null, hc: hc.sort((x, y) => x[1] - y[1]), rec };
