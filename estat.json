@@ -1,16 +1,12 @@
 {
- "inici": "2026-12-16T02:53:55.535Z",
+ "inici": "2026-12-17T02:56:40.267Z",
  "errors": [],
  "avisos": [
   "No trobo el handicap de Marta",
   "No trobo el handicap de Nona",
   "No trobo el handicap de Carlota"
  ],
- "canvis": [
-  "Gery: -2 → -1.8",
-  "Leti: 12.1 → 12.3",
-  "Olga: 11.9 → 12.1"
- ],
+ "canvis": [],
  "cache_forats": {
   "Oriol": {
    "34066|67": "3,6,5,4,6,3,3,3,4,4,3,3,2,4,3,5,5,3",
@@ -914,8 +910,8 @@
    "44656|77": "4,4,3,4,3,4,4,4,5,6,5,5,6,5,4,4,4,6"
   }
  },
- "forats_nous": 1,
- "fi": "2026-12-16T02:55:46.421Z",
+ "forats_nous": 0,
+ "fi": "2026-12-17T02:58:45.010Z",
  "ok": true,
  "resultats": true
 }
